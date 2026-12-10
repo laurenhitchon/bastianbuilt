@@ -1,3 +1,9 @@
+## [1.9.10](https://github.com/laurenhitchon/bastianbuilt/compare/v1.9.9...v1.9.10) (2026-12-10)
+
+### Bug Fixes
+
+* **deps:** update dependency motion to v15 ([#109](https://github.com/laurenhitchon/bastianbuilt/issues/109)) ([d153565](https://github.com/laurenhitchon/bastianbuilt/commit/d153565878805cc09d0431a55bcb054d57a2ab10))
+
 ## [1.9.9](https://github.com/laurenhitchon/bastianbuilt/compare/v1.9.8...v1.9.9) (2026-12-10)
 
 ### Bug Fixes
