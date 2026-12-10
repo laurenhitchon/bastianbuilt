@@ -1,3 +1,9 @@
+## [1.9.9](https://github.com/laurenhitchon/bastianbuilt/compare/v1.9.8...v1.9.9) (2026-12-10)
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies ([#106](https://github.com/laurenhitchon/bastianbuilt/issues/106)) ([a561d38](https://github.com/laurenhitchon/bastianbuilt/commit/a561d382d34a331c0b7c48cc8877b754b1c5dcf3))
+
 ## [1.9.8](https://github.com/laurenhitchon/bastianbuilt/compare/v1.9.7...v1.9.8) (2026-11-30)
 
 ### Bug Fixes
