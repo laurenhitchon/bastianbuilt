@@ -2,11 +2,10 @@
 
 Import this instead of ai_config directly — you get the model defaults and one
 `structured_json()` function that every script here uses to talk to the API.
-Same role scripts/openai-request.sh plays in nswds-devops.
+Same role scripts/ai-request.sh plays for the shell scripts.
 
-Requests go to the Vercel AI Gateway, which serves Anthropic's native Messages
-API shape — so this uses the official anthropic SDK with `base_url` pointed at
-the gateway rather than an OpenAI-compatible shim. `structured_json()` uses
+Requests go to the Anthropic API through the official anthropic SDK, with the
+personal key ai_config resolves. `structured_json()` uses
 structured outputs (`output_config.format`), so the model's reply is constrained
 to the JSON Schema you pass and comes back as a validated dict — no prose to
 strip, no parse-and-retry loop like the Responses-API helper needs.
@@ -41,7 +40,7 @@ _target: ai_config.Target | None = None
 
 
 def target() -> ai_config.Target:
-    """The resolved provider — gateway if its key is set, else Anthropic direct."""
+    """The resolved provider: the Anthropic API with the personal key."""
     global _target
     if _target is None:
         _target = ai_config.resolve_target()
@@ -52,9 +51,12 @@ def client() -> anthropic.Anthropic:
     global _client
     if _client is None:
         resolved = target()
+        # The key is passed explicitly and base_url is pinned, so an
+        # ANTHROPIC_API_KEY or ANTHROPIC_BASE_URL exported for other work
+        # cannot change which account or address the request uses.
         _client = anthropic.Anthropic(
             api_key=resolved.api_key,
-            base_url=resolved.base_url,  # None keeps the SDK's own default
+            base_url='https://api.anthropic.com',
         )
     return _client
 
