@@ -30,7 +30,7 @@ from dataclasses import dataclass
 
 # Single source of truth for the default model. Change it here once and every
 # script that imports this picks it up.
-MODEL = os.environ.get('AI_MODEL') or os.environ.get('ANTHROPIC_MODEL') or 'claude-opus-5'
+MODEL = os.environ.get('AI_MODEL') or 'claude-opus-5'
 
 # Effort controls how much the model thinks and spends per request. `high` is
 # the API default; `medium` is a cheaper step down that suits short structured
