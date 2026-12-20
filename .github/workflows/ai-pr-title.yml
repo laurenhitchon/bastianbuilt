@@ -1,5 +1,5 @@
 # Replaces a pull request title that is not a Conventional Commit header with
-# one written by the AI Gateway, using scripts/openai-request.sh. Titles that
+# one written by a model, using scripts/ai-request.sh. Titles that
 # already match the rules in scripts/conventional-commit-config.sh are left
 # alone, so a hand-written title is never overwritten.
 name: AI PR Title Generator
@@ -32,7 +32,8 @@ jobs:
       - name: Generate a title if needed
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
+          PERSONAL_ANTHROPIC_API_KEY: ${{ secrets.PERSONAL_ANTHROPIC_API_KEY }}
+          PERSONAL_OPENROUTER_API_KEY: ${{ secrets.PERSONAL_OPENROUTER_API_KEY }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
@@ -42,8 +43,8 @@ jobs:
             echo "Title already follows the commit rules: $PR_TITLE"
             exit 0
           fi
-          if [[ -z "$AI_GATEWAY_API_KEY" ]]; then
-            echo "::warning::AI_GATEWAY_API_KEY is not set; leaving the title unchanged."
+          if [[ -z "$PERSONAL_ANTHROPIC_API_KEY" ]]; then
+            echo "::warning::PERSONAL_ANTHROPIC_API_KEY is not set; leaving the title unchanged."
             exit 0
           fi
           types="$(scripts/conventional-commit-config.sh csv)"
@@ -54,8 +55,14 @@ jobs:
           commits="$(head -c 6000 "$RUNNER_TEMP/commits.txt")"
           files="$(head -n 100 "$RUNNER_TEMP/files.txt")"
 
+          # A pull request whose recorded base is older than the request
+          # helper has nothing to source.
+          if [[ ! -f scripts/ai-request.sh ]]; then
+            echo "::notice::The base commit has no scripts/ai-request.sh yet; update the branch to use this job."
+            exit 0
+          fi
           # shellcheck source=/dev/null
-          source scripts/openai-request.sh
+          source scripts/ai-request.sh
           system="You write one Conventional Commit header for a pull request. Allowed types: $types. Format: type(optional-scope): summary. Use the imperative mood, lower case after the colon, no trailing full stop, at most 72 characters. Reply with the header only."
           user="Current title: $PR_TITLE
 
@@ -64,7 +71,9 @@ jobs:
 
           Changed files:
           $files"
-          raw="$(openai_responses_text "$system" "$user" 200)" || {
+          # The model's thinking counts towards the limit, so it is far above the
+          # length of a title.
+          raw="$(ai_text "$system" "$user" 1024)" || {
             echo "::warning::The AI request failed; leaving the title unchanged."
             exit 0
           }
