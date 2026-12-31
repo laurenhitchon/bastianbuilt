@@ -12,7 +12,7 @@ time.
 | `commitlint.yml`            | Pull requests                                 | Lints every commit in the PR against `commitlint.config.mjs`.                                                                                       |
 | `validate-branch-name.yml`  | Pull requests                                 | Checks the branch name against `scripts/branch-name-config.sh`, read from the base commit.                                                          |
 | `commit-types-sync.yml`     | PRs and pushes touching the commit-type files | Runs `scripts/check-commit-types-sync.sh`.                                                                                                          |
-| `ai-pr-title.yml`           | PR opened, reopened or edited                 | Rewrites a title that is not a Conventional Commit header, using the AI Gateway. A valid title is never changed.                                    |
+| `ai-pr-title.yml`           | PR opened, reopened or edited                 | Rewrites a title that is not a Conventional Commit header, using the Anthropic API. A valid title is never changed.                                 |
 | `openai-pr-description.yml` | PR opened                                     | Writes a description when the PR has none. The diff is redacted with `scripts/secret-redaction.sh` first.                                           |
 | `release.yml`               | Push to `main`                                | Runs semantic-release with `release.config.mjs`. Opens a "Release failed on main" issue on failure and closes it after the next successful release. |
 
@@ -30,9 +30,19 @@ time.
   `CI_SKIP_BUILD=true` skips `npm run build` in `install / install`. Use it only
   if the build starts needing deploy-time environment variables. Install and
   signature verification still run.
-- **AI workflows.** These need the `AI_GATEWAY_API_KEY` secret. They skip
-  pull requests opened by bots or from forks. They load their scripts from the
-  base commit, because the job holds that secret.
+- **AI workflows.** These need the `PERSONAL_ANTHROPIC_API_KEY` secret, a key
+  for the Anthropic API. `PERSONAL_OPENROUTER_API_KEY` is optional: when it is
+  set and Anthropic cannot serve the request (a timeout or network failure, a
+  billing error, a rate or spend limit, or a server error),
+  `scripts/ai-request.sh` sends it once more through OpenRouter to the same
+  model. Any other failure is final, so a setup mistake such as a rejected key
+  or an unknown model stays visible. Setting `AI_MODEL` without
+  `AI_FALLBACK_MODEL` switches the fallback off. The workflows skip pull
+  requests opened by bots or from forks. They load their scripts from the base
+  commit, because the job holds those secrets.
+- **Key names.** The key names start with `PERSONAL_` so that this repository
+  never picks up a key exported in the shell under a standard name for other
+  work. Locally, put them in this repository's `.env`, which is ignored by git.
 - **Untested by PRs.** `release.yml` runs only on pushes to `main`. A change to
   it is first exercised by the next merge.
 - **Action pins.** Actions are pinned to commit SHAs. Renovate keeps the pins
